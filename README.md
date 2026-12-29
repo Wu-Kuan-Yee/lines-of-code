@@ -318,10 +318,9 @@ and is outside this repository.
 
 The repository's CI tests Linux, macOS and Windows, checks the declared minimum
 Rust version, and runs `cargo check` for representative BSD, Solaris, illumos,
-OpenHarmony and non-native architecture targets when their standard libraries
-are available. Platform quirks that cannot be exercised by hosted CI (for
-example Solaris kernel limits and BSD filesystem behavior) still receive the
-same generic filesystem code path.
+OpenHarmony, Windows and non-native architecture targets. Platform quirks that
+cannot be exercised by hosted CI (for example Solaris kernel limits and BSD
+filesystem behavior) still receive the same generic filesystem code path.
 
 ## Development
 
