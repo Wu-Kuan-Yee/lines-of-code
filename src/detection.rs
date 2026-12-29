@@ -198,6 +198,33 @@ mod tests {
     }
 
     #[test]
+    fn recognizes_all_well_known_names() {
+        let names = [
+            ("Makefile", Lang::Makefile),
+            ("GNUmakefile", Lang::Makefile),
+            ("makefile", Lang::Makefile),
+            ("Dockerfile", Lang::Dockerfile),
+            ("Containerfile", Lang::Dockerfile),
+            ("CMakeLists.txt", Lang::CMake),
+            ("meson.build", Lang::Meson),
+            (" meson.build", Lang::Meson),
+            ("Justfile", Lang::Just),
+            ("justfile", Lang::Just),
+            ("Rakefile", Lang::Ruby),
+            ("Gemfile", Lang::Ruby),
+            ("Brewfile", Lang::Ruby),
+            ("Vagrantfile", Lang::Ruby),
+            ("Procfile", Lang::Procfile),
+            (".gitignore", Lang::Gitignore),
+            (".gitattributes", Lang::GitAttributes),
+            (".editorconfig", Lang::EditorConfig),
+        ];
+        for (name, language) in names {
+            assert_eq!(identify(OsStr::new(name)), Some(language), "{name}");
+        }
+    }
+
+    #[test]
     fn recognizes_compound_and_ambiguous_extensions() {
         assert_eq!(
             identify(OsStr::new("settings.gradle.kts")),

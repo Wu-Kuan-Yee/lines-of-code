@@ -120,4 +120,17 @@ mod tests {
     fn display_is_stable_for_cross_platform_tests() {
         assert_eq!(display_path(Path::new("relative/file")), "relative/file");
     }
+
+    #[cfg(windows)]
+    #[test]
+    fn strips_windows_verbatim_prefixes_from_display() {
+        assert_eq!(
+            display_path(Path::new(r"\\?\C:\work\project")),
+            r"C:\work\project"
+        );
+        assert_eq!(
+            display_path(Path::new(r"\\?\UNC\server\share\project")),
+            r"\\server\share\project"
+        );
+    }
 }
