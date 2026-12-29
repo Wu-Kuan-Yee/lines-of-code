@@ -25,6 +25,16 @@ fn home_directory() -> Option<OsString> {
     }
 }
 
+#[cfg(windows)]
+fn strip_home_prefix(text: &str) -> Option<&str> {
+    text.strip_prefix("~/").or_else(|| text.strip_prefix("~\\"))
+}
+
+#[cfg(not(windows))]
+fn strip_home_prefix(text: &str) -> Option<&str> {
+    text.strip_prefix("~/")
+}
+
 /// Expand a leading `~` or `~/` using the current user's home directory.
 ///
 /// `~user` is intentionally left untouched: resolving another user's home
@@ -38,7 +48,7 @@ pub fn expand_tilde(input: &OsStr) -> PathBuf {
     let rest = if text == "~" {
         Some("")
     } else {
-        text.strip_prefix("~/").or_else(|| text.strip_prefix("~\\"))
+        strip_home_prefix(text)
     };
 
     if let (Some(rest), Some(home)) = (rest, home_directory()) {
@@ -98,6 +108,12 @@ mod tests {
             expand_tilde(OsStr::new("~someuser/src")),
             PathBuf::from("~someuser/src")
         );
+    }
+
+    #[cfg(not(windows))]
+    #[test]
+    fn does_not_treat_a_backslash_as_a_unix_home_separator() {
+        assert_eq!(expand_tilde(OsStr::new("~\\src")), PathBuf::from("~\\src"));
     }
 
     #[test]
