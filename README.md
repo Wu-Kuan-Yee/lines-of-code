@@ -119,7 +119,8 @@ vendor third_party third-party coverage htmlcov
 - A **code line** is a non-empty line containing source text.
 - A **comment-only line** is a non-empty line whose only non-whitespace content
   belongs to a comment.
-- A **blank line** contains only whitespace.
+- A **blank line** is empty, or contains only whitespace when no block comment or
+  multi-line string is open.
 - A line with both source and a comment is counted as code.
 - Strings are treated as source. Comment markers inside strings do not open
   comments.
