@@ -141,15 +141,58 @@ pub fn classify(data: &[u8], syntax: &Syntax) -> LineCounts {
     let mut quote_state = QuoteState::Single;
     let mut escaped = false;
 
+    // Bytes that can begin a quote, a line marker or a block opener.  Most
+    // source bytes are not in this set, so the common path avoids repeated
+    // token comparisons while scanning ordinary code.
+    let mut literal_leads: u128 = 0;
+    for &byte in syntax.quote_chars {
+        if byte < 0x80 {
+            literal_leads |= 1u128 << byte;
+        }
+    }
+    for &marker in syntax.line {
+        if let Some(&first) = marker.as_bytes().first() {
+            if first < 0x80 {
+                literal_leads |= 1u128 << first;
+            }
+        }
+    }
+    for &(open, _) in syntax.block {
+        if let Some(&first) = open.as_bytes().first() {
+            if first < 0x80 {
+                literal_leads |= 1u128 << first;
+            }
+        }
+    }
+
+    // Inside an active block only the close marker and, for nested syntaxes,
+    // the openers need to be recognized.
+    let mut block_leads: u128 = 0;
+    for &(open, close) in syntax.block {
+        if let Some(&first) = open.as_bytes().first() {
+            if first < 0x80 {
+                block_leads |= 1u128 << first;
+            }
+        }
+        if let Some(&first) = close.as_bytes().first() {
+            if first < 0x80 {
+                block_leads |= 1u128 << first;
+            }
+        }
+    }
+
     while at < end {
-        if let Some(separator_len) = line_separator_len(data, at) {
-            record(&mut counts, has_code, has_comment);
-            has_code = false;
-            has_comment = false;
-            at += separator_len;
-            line_start = at;
-            line_number += 1;
-            continue;
+        let first = data[at];
+        if first <= 0x1E || first == 0xC2 || first == 0xE2 {
+            if let Some(separator_len) = line_separator_len(data, at) {
+                record(&mut counts, has_code, has_comment);
+                has_code = false;
+                has_comment = false;
+                at += separator_len;
+                line_start = at;
+                line_number += 1;
+                continue;
+            }
         }
 
         if line_number == 0
@@ -164,6 +207,11 @@ pub fn classify(data: &[u8], syntax: &Syntax) -> LineCounts {
 
         if let Some(close) = block_close {
             has_comment = true;
+
+            if first < 0x80 && (block_leads & (1u128 << first)) == 0 {
+                at += 1;
+                continue;
+            }
 
             if syntax.nested {
                 let mut opened = false;
@@ -198,6 +246,10 @@ pub fn classify(data: &[u8], syntax: &Syntax) -> LineCounts {
             has_code = true;
 
             if quote_state == QuoteState::Triple {
+                if first != active_quote {
+                    at += 1;
+                    continue;
+                }
                 if !escaped && starts_with_at(data, at, &[active_quote; 3]) {
                     quote = None;
                     at += 3;
@@ -207,57 +259,64 @@ pub fn classify(data: &[u8], syntax: &Syntax) -> LineCounts {
                 continue;
             }
 
-            let byte = data[at];
-            if byte == active_quote && !escaped {
+            if first == active_quote && !escaped {
                 quote = None;
             }
-            escaped = byte == b'\\' && !escaped;
+            escaped = first == b'\\' && !escaped;
             at += 1;
             continue;
         }
 
-        let byte = data[at];
+        let byte = first;
 
-        if syntax.quote_chars.contains(&byte) {
-            has_code = true;
-            if syntax.triple_quotes && starts_with_at(data, at, &[byte; 3]) {
-                quote = Some(byte);
-                quote_state = QuoteState::Triple;
-                at += 3;
-            } else {
-                quote = Some(byte);
-                quote_state = QuoteState::Single;
-                escaped = false;
-                at += 1;
+        if byte < 0x80 && (literal_leads & (1u128 << byte)) != 0 {
+            if syntax.quote_chars.contains(&byte) {
+                has_code = true;
+                if syntax.triple_quotes && starts_with_at(data, at, &[byte; 3]) {
+                    quote = Some(byte);
+                    quote_state = QuoteState::Triple;
+                    at += 3;
+                } else {
+                    quote = Some(byte);
+                    quote_state = QuoteState::Single;
+                    escaped = false;
+                    at += 1;
+                }
+                continue;
             }
-            continue;
-        }
 
-        let mut matched_line_marker = false;
-        for &marker in syntax.line {
-            if starts_with_at(data, at, marker.as_bytes()) {
-                matched_line_marker = true;
-                break;
+            let mut matched_line_marker = false;
+            for &marker in syntax.line {
+                if starts_with_at(data, at, marker.as_bytes()) {
+                    matched_line_marker = true;
+                    break;
+                }
             }
-        }
-        if matched_line_marker {
-            has_comment = true;
-            at = find_line_end(data, at);
-            continue;
-        }
+            if matched_line_marker {
+                has_comment = true;
+                at = find_line_end(data, at);
+                continue;
+            }
 
-        let mut opened_block = None;
-        for &(open, close) in syntax.block {
-            if starts_with_at(data, at, open.as_bytes()) {
-                opened_block = Some((open.len(), close.as_bytes()));
-                break;
+            let mut opened_block = None;
+            for &(open, close) in syntax.block {
+                if starts_with_at(data, at, open.as_bytes()) {
+                    opened_block = Some((open.len(), close.as_bytes()));
+                    break;
+                }
             }
-        }
-        if let Some((open_len, close)) = opened_block {
-            has_comment = true;
-            block_close = Some(close);
-            block_depth = 1;
-            at += open_len;
+            if let Some((open_len, close)) = opened_block {
+                has_comment = true;
+                block_close = Some(close);
+                block_depth = 1;
+                at += open_len;
+                continue;
+            }
+
+            if !is_inline_ascii_space(byte) {
+                has_code = true;
+            }
+            at += 1;
             continue;
         }
 
