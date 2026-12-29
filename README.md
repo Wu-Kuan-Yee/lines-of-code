@@ -55,7 +55,8 @@ loc [OPTIONS] [PATH]
 
 `PATH` defaults to the current directory. A project path can be a directory
 name, a relative path, an absolute path, or `~` / `~/...` for the current user's
-home directory. `~user` forms are left to the invoking shell.
+home directory (`~\...` is also accepted on Windows). `~user` forms are left to
+the invoking shell.
 
 ```sh
 # Current directory, text report
@@ -282,7 +283,7 @@ filesystem, thread and process APIs. Examples of supported targets include:
 | --- | --- |
 | Windows | x86_64 (`x86_64-pc-windows-msvc`, `x86_64-pc-windows-gnu`), ARM64 (`aarch64-pc-windows-msvc`), 32-bit x86 (`i686-pc-windows-msvc`) |
 | macOS | x86_64 (`x86_64-apple-darwin`), Apple silicon (`aarch64-apple-darwin`) |
-| Linux | x86_64, AArch64, i686, Armv7, POWER8/9 little endian, s390x, RISC-V 64, LoongArch64; glibc and, where available, musl targets |
+| Linux | x86_64, AArch64, i686, Armv7, POWER8/9 little endian, s390x, RISC-V 64, LoongArch64; glibc and, where available, musl targets; this covers distributions and derivatives such as Ubuntu, Debian, Fedora, Arch Linux and Pop!_OS |
 | FreeBSD | x86_64, AArch64, Armv7, POWER64LE and others |
 | NetBSD / OpenBSD / DragonFly BSD | x86_64; NetBSD also AArch64, SPARC64 and RISC-V 64; OpenBSD also AArch64, RISC-V 64 and SPARC64 |
 | Solaris and illumos | x86_64 and SPARC V9 Solaris; x86_64 and AArch64 illumos |
@@ -308,6 +309,12 @@ matching toolchain. Cross builds require an appropriate linker for the target
 (and the HarmonyOS Native SDK for OpenHarmony targets). Configure those in
 `.cargo/config.toml` or through the corresponding `CARGO_TARGET_*_LINKER`
 environment variable; none is required for a native build.
+
+For HarmonyOS NEXT, build the native executable with a Rust release that ships
+the OpenHarmony target and the linker/toolchain from the HarmonyOS Native SDK.
+The crate produces a normal native executable; packaging it as an HAP or HNP
+(or wrapping it in an ArkTS application) is the normal platform packaging step
+and is outside this repository.
 
 The repository's CI tests Linux, macOS and Windows, checks the declared minimum
 Rust version, and runs `cargo check` for representative BSD, Solaris, illumos,
