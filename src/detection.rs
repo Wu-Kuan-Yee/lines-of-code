@@ -184,7 +184,6 @@ pub fn include_extension(name: &OsStr) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::ffi::OsString;
 
     #[test]
     fn recognizes_special_names_case_sensitively() {
@@ -263,6 +262,7 @@ mod tests {
     fn works_with_non_utf8_prefixes() {
         #[cfg(unix)]
         {
+            use std::ffi::OsString;
             use std::os::unix::ffi::OsStringExt;
             let name = OsString::from_vec(vec![0xff, b'.', b'r', b's']);
             assert_eq!(identify(&name), Some(Lang::Rust));
