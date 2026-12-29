@@ -625,3 +625,44 @@ impl Lang {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn registry_is_complete_and_consistently_ordered() {
+        assert_eq!(ALL_LANGS.len(), LANG_COUNT);
+        assert_eq!(LANG_COUNT, 84);
+
+        for (index, language) in ALL_LANGS.iter().enumerate() {
+            assert_eq!(*language as usize, index);
+            assert!(!language.name().is_empty());
+            assert_eq!(Lang::from_name(language.name()), Some(*language));
+
+            let syntax = language.syntax();
+            for marker in syntax.line {
+                assert!(!marker.is_empty());
+                assert!(marker.is_ascii());
+            }
+            for (open, close) in syntax.block {
+                assert!(!open.is_empty());
+                assert!(!close.is_empty());
+                assert!(open.is_ascii());
+                assert!(close.is_ascii());
+            }
+            assert!(syntax.quote_chars.is_ascii());
+        }
+    }
+
+    #[test]
+    fn display_names_are_unique_case_insensitively() {
+        let mut names: Vec<_> = ALL_LANGS
+            .iter()
+            .map(|language| language.name().to_ascii_lowercase())
+            .collect();
+        names.sort();
+        names.dedup();
+        assert_eq!(names.len(), LANG_COUNT);
+    }
+}
