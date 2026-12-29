@@ -263,6 +263,7 @@ const VHDL: Syntax = Syntax {
 };
 
 /// Every language understood by the counter.
+#[allow(clippy::upper_case_acronyms)] // The variants mirror official language names.
 #[derive(Clone, Copy, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 #[repr(u16)]
 pub enum Lang {

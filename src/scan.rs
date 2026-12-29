@@ -517,15 +517,12 @@ fn process_file(
         stats.skip();
         return;
     }
-    if buffer[..buffer.len().min(BINARY_PROBE_LEN)]
-        .iter()
-        .any(|&byte| byte == 0)
-    {
+    if buffer[..buffer.len().min(BINARY_PROBE_LEN)].contains(&0) {
         stats.skip();
         return;
     }
 
-    let lines = classify(&buffer, candidate.language.syntax());
+    let lines = classify(buffer, candidate.language.syntax());
     stats.add_file(candidate.language, lines);
 
     if buffer.capacity() as u64 > READ_CHUNK_CAP {
@@ -715,7 +712,7 @@ mod tests {
     fn skips_binary_and_oversized_files() {
         let tree = TempTree::new();
         tree.write("binary.rs", b"fn a() {}\0tail");
-        tree.write("large.c", &vec![b'a'; 64]);
+        tree.write("large.c", &[b'a'; 64]);
         tree.write("small.c", b"int x;\n");
 
         let mut config = options(&tree.root);

@@ -211,11 +211,7 @@ pub fn classify(data: &[u8], syntax: &Syntax) -> LineCounts {
             if byte == active_quote && !escaped {
                 quote = None;
             }
-            if byte == b'\\' && !escaped {
-                escaped = true;
-            } else {
-                escaped = false;
-            }
+            escaped = byte == b'\\' && !escaped;
             at += 1;
             continue;
         }
