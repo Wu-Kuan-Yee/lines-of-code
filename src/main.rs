@@ -1,3 +1,5 @@
+#![forbid(unsafe_code)]
+
 mod classify;
 mod cli;
 mod detection;
