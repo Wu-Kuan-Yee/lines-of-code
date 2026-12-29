@@ -1,0 +1,19 @@
+[package]
+name = "loc"
+version = "3.0.0"
+edition = "2021"
+rust-version = "1.74"
+description = "A fast, dependency-free source code line counter."
+authors = ["gywu <wugy1999@gmail.com>"]
+publish = false
+
+[[bin]]
+name = "loc"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

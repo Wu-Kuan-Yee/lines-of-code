@@ -1,0 +1,21 @@
+# Cargo build output
+/target/
+
+# Compiler and coverage artifacts
+**/*.rs.bk
+*.pdb
+*.profraw
+*.profdata
+/coverage/
+
+# Editor and IDE state
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Filesystem and desktop metadata
+.DS_Store
+Thumbs.db
+desktop.ini
