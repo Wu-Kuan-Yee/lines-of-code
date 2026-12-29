@@ -231,6 +231,7 @@ where
                 continue;
             }
             if let Some(rest) = text.strip_prefix("-o") {
+                let rest = rest.strip_prefix('=').unwrap_or(rest);
                 output = Some(PathBuf::from(rest));
                 continue;
             }
@@ -242,6 +243,7 @@ where
                 continue;
             }
             if let Some(rest) = text.strip_prefix("-j") {
+                let rest = rest.strip_prefix('=').unwrap_or(rest);
                 jobs = parse_usize(rest, "-j")?;
                 continue;
             }
@@ -333,6 +335,13 @@ mod tests {
     fn double_dash_ends_option_parsing() {
         let cli = run(&["loc", "--", "-strange-name"]);
         assert_eq!(cli.path, PathBuf::from("-strange-name"));
+    }
+
+    #[test]
+    fn accepts_equals_after_short_options() {
+        let cli = run(&["loc", "-o=report.json", "-j=3"]);
+        assert_eq!(cli.output, Some(PathBuf::from("report.json")));
+        assert_eq!(cli.jobs, 3);
     }
 
     #[test]
