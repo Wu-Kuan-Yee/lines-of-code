@@ -349,7 +349,7 @@ pub enum Lang {
     XML,
     YAML,
     Zig,
-    reStructuredText,
+    ReStructuredText,
     /// Sentinel, never used as a language.
     Count,
 }
@@ -441,7 +441,7 @@ pub const ALL_LANGS: [Lang; 84] = [
     Lang::XML,
     Lang::YAML,
     Lang::Zig,
-    Lang::reStructuredText,
+    Lang::ReStructuredText,
 ];
 
 impl Lang {
@@ -530,7 +530,7 @@ impl Lang {
             Lang::XML => "XML",
             Lang::YAML => "YAML",
             Lang::Zig => "Zig",
-            Lang::reStructuredText => "reStructuredText",
+            Lang::ReStructuredText => "reStructuredText",
             Lang::Count => unreachable!("Lang::Count has no name"),
         }
     }
@@ -603,7 +603,7 @@ impl Lang {
             Lang::TeX => &TEX,
             Lang::VHDL => &VHDL,
             Lang::WebAssemblyText => &WASM,
-            Lang::reStructuredText => &RST,
+            Lang::ReStructuredText => &RST,
             Lang::COBOL
             | Lang::Clojure
             | Lang::ClojureScript

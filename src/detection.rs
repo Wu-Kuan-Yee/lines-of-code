@@ -108,7 +108,7 @@ fn by_extension(ext: &str) -> Option<Lang> {
         "proto" => Some(Lang::ProtocolBuffers),
         "graphql" | "gql" => Some(Lang::GraphQL),
         "md" | "markdown" => Some(Lang::Markdown),
-        "rst" => Some(Lang::reStructuredText),
+        "rst" => Some(Lang::ReStructuredText),
         "tex" | "sty" | "cls" => Some(Lang::TeX),
         "bib" => Some(Lang::BibTeX),
         // Build and configuration

@@ -1,3 +1,4 @@
+mod classify;
 mod detection;
 mod languages;
 
